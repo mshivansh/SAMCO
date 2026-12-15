@@ -15,6 +15,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 #nav a.plus i{width:52px;height:52px;line-height:52px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;margin:-24px auto 2px;box-shadow:0 4px 10px rgba(61,174,73,.45)}
 .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--extreme);color:#fff;border-radius:10px;font-size:10px;padding:1px 5px;min-width:16px}
 /* headers */
+.dev{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 2px}.dev b{color:var(--navy)}
+.hero .dev{color:#9fb3d6;padding:14px 0 0}.hero .dev b{color:#fff}
 .hero{background:var(--navy);color:#fff;padding:22px 20px 70px;border-radius:0 0 0 0}
 .hero .brand{display:flex;align-items:center;gap:10px}
 .hero .logo{width:44px;height:50px}

@@ -80,9 +80,10 @@ screens.login = () => {
   ${field('Department <small>(optional)</small>', 'department', '<input type="text" name="department" maxlength="60" placeholder="e.g. Boiler Maintenance">')}
   ${field('Shift', 'shift', `<select name="shift">${options(['general', 'A', 'B', 'C'], 'general')}</select>`)}
   <p class="muted" style="font-size:12.5px">Your Mind Checks and journal are private to you. Safety Desk only sees anonymous totals.</p>
-  <button class="btn green block" type="submit">Continue</button></form></div>`;
+  <button class="btn green block" type="submit">Continue</button></form>${devBy()}</div>`;
   wire($screen.querySelector('form'), {}, (b) => api.login(b), (r) => { S.user = r.user; go('#/'); });
 };
+const devBy = (cls = '') => `<div class="dev ${cls}">Developed by <b>Fensso Tech LLP</b></div>`;
 const logo = () => '<svg class="logo" viewBox="0 0 100 110"><path d="M50 6 12 20v30c0 25 17 43 38 52 21-9 38-27 38-52V20z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M33 58l13 13 24-28" fill="none" stroke="#3DAE49" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 screens.home = async () => {
@@ -92,7 +93,7 @@ screens.home = async () => {
   <div class="pull"><div class="card grid">${tiles.map(([href, i, l, n]) => `<a class="tile" href="${href}"><i>${i}</i>${l}${n ? `<b>${n}</b>` : ''}</a>`).join('')}</div></div>
   <div class="banner"><div style="flex:1"><h3>Safe Mind</h3><p>${h.checkedInToday ? `You've checked in today. ${h.streakDays}-day streak 🔥` : 'Stay focused. Stay positive. Stay safe.'}</p><a class="btn" href="${h.checkedInToday ? '#/wellbeing' : '#/mindcheck'}">${h.checkedInToday ? 'Open Safe Mind' : 'Do a Mind Check'}</a></div><div class="big">🧠</div></div>
   <h2 class="sec" style="margin-top:0">Today's Safety Message</h2><div class="card" style="margin:0 14px 14px"><div class="msg"><q>${esc(h.todayMessage.text)}</q><span class="ico">🛡️</span></div></div>
-  ${h.counts.openReports ? `<a class="card row" style="margin:0 14px" href="#/activity"><span class="ic blue">📈</span><span class="t"><b>${h.counts.openReports} open report${h.counts.openReports > 1 ? 's' : ''}</b><small>Track their progress</small></span><span class="chev">›</span></a>` : ''}`;
+  ${h.counts.openReports ? `<a class="card row" style="margin:0 14px" href="#/activity"><span class="ic blue">📈</span><span class="t"><b>${h.counts.openReports} open report${h.counts.openReports > 1 ? 's' : ''}</b><small>Track their progress</small></span><span class="chev">›</span></a>` : ''}${devBy()}`;
 };
 
 screens.wellbeing = async () => {
@@ -265,7 +266,7 @@ screens.profile = async () => {
   $screen.innerHTML = `<div class="topbar"><h1 style="padding:0">Profile</h1></div><div class="pad"><div class="card center"><div style="font-size:46px">👷</div><h3 style="margin:4px 0">${esc(u.name)}</h3><span class="muted">${esc(u.employeeId)}</span></div>
   <form class="card" novalidate><h3>My details</h3>${field('Name', 'name', `<input type="text" name="name" value="${esc(u.name)}" maxlength="60">`)}${field('Department', 'department', `<input type="text" name="department" value="${esc(u.department)}" maxlength="60">`)}${field('Shift', 'shift', `<select name="shift">${options(['general', 'A', 'B', 'C'], u.shift)}</select>`)}${field('Phone', 'phone', `<input type="tel" name="phone" value="${esc(u.phone)}">`)}<button class="btn green block" style="margin-top:12px" type="submit">Save</button></form>
   <div class="card"><a class="row" href="#/performance"><span class="ic">🏆</span><span class="t"><b>Safety Performance</b></span><span class="chev">›</span></a><a class="row" href="#/resources"><span class="ic blue">📖</span><span class="t"><b>Safety Resources</b></span><span class="chev">›</span></a></div>
-  <button class="btn danger block" id="wipe" style="margin-bottom:10px">Delete my wellbeing data</button><button class="btn ghost block" id="out">Sign out</button></div>`;
+  <button class="btn danger block" id="wipe" style="margin-bottom:10px">Delete my wellbeing data</button><button class="btn ghost block" id="out">Sign out</button>${devBy()}<div class="dev">SAMSO · Safe Mind, Safe Operation</div></div>`;
   renderNav('profile');
   wire($screen.querySelector('form'), {}, (b) => api.updateMe(b), () => toast('Profile saved'));
   document.getElementById('wipe').onclick = async () => { if (confirm('Delete all your Mind Checks, journal entries, breathing logs and support requests? This cannot be undone.')) { const r = await api.deleteWellbeingData(); toast(`Deleted ${Object.values(r.deleted).reduce((a, b) => a + b, 0)} items`); } };

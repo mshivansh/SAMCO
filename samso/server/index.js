@@ -68,7 +68,8 @@ function listen(port, tries = 0) {
   server.listen(port, '0.0.0.0', () => {
     const local = `http://localhost:${port}`;
     if (!db.get('alerts').some((a) => a.userId === 'all')) { pushAlert({ title: 'SAMSO is live', body: 'Safe Mind, Safe Operation. Look out for each other today.' }); db.save(); }
-    console.log(`\n  SAMSO - Safe Mind, Safe Operation is running\n`);
+    console.log(`\n  SAMSO - Safe Mind, Safe Operation is running`);
+    console.log(`  Developed by Fensso Tech LLP\n`);
     console.log(`  Open on this computer : ${local}`);
     lanIPs().forEach((ip) => console.log(`  Open on your phone    : http://${ip}:${port}   (same Wi-Fi)`));
     console.log(`  Safety Desk (supervisor view): ${local}/desk   key: ${DESK_KEY}`);

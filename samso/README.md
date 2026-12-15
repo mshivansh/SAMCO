@@ -1,7 +1,11 @@
 # SAMSO - Safe Mind, Safe Operation
 
+_Developed by **Fensso Tech LLP**._
+
 A light wellbeing + safety app (from the NTPC "Safe Minds, Safe Operations" deck).
 Mobile-first web app + backend in one tiny server. **No installs, no build, no internet needed.**
+
+_Developed by **Fensso Tech LLP**._
 
 ## Run it (one command)
 

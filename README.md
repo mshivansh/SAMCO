@@ -1,5 +1,7 @@
 # SAMCO - SAMSO app (Safe Mind, Safe Operation)
 
+**Developed by Fensso Tech LLP**
+
 A wellbeing and safety app: mind check-ins, breathing, journal, health assessments, BMI, hazard reports, work permits, alerts, and a Safety Desk page for supervisors.
 
 ## Run it (needs Node.js 18+ installed)

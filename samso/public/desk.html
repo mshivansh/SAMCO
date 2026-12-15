@@ -12,6 +12,7 @@ select,input,textarea,button{font:inherit;padding:7px 9px;border:1.5px solid #db
 </style></head><body>
 <header><h1>SAMSO <small>Safety Desk</small></h1><button id="refresh" hidden>Refresh</button></header>
 <main id="m"></main>
+<footer style="text-align:center;color:#6b7a90;font-size:12px;padding:16px">Developed by <b style="color:#0B2A5B">Fensso Tech LLP</b></footer>
 <script>
 const KEY='samso.deskKey'; let key=localStorage.getItem(KEY)||'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
