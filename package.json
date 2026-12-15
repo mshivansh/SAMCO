@@ -1,0 +1,11 @@
+{
+  "name": "samco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the SAMSO app (see samso/README.md). Run: npm start",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node samso/server/index.js",
+    "test": "node samso/test/e2e.js"
+  }
+}
