@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAMSO Safety Desk</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F4F7FA;color:#1b2a41}
+header{background:#0B2A5B;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}header h1{margin:0;font-size:20px;flex:1}header small{color:#7ddc86}
+main{max-width:1000px;margin:20px auto;padding:0 16px}.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(20,40,80,.07);padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:17px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kpi{background:#f1f5f9;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:24px;color:#0B2A5B}.kpi small{color:#6b7a90}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #e3e9f0;vertical-align:top}th{color:#6b7a90;font-weight:600}
+.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff;background:#8696ab}.low{background:#4caf50}.medium{background:#f5c518;color:#4a3b00}.high{background:#f5821f}.extreme{background:#d32f2f}
+select,input,textarea,button{font:inherit;padding:7px 9px;border:1.5px solid #dbe3ec;border-radius:8px}button{background:#0B2A5B;color:#fff;border:0;cursor:pointer}button.g{background:#3DAE49}
+#login{max-width:340px;margin:80px auto}.row{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#6b7a90}
+</style></head><body>
+<header><h1>SAMSO <small>Safety Desk</small></h1><button id="refresh" hidden>Refresh</button></header>
+<main id="m"></main>
+<script>
+const KEY='samso.deskKey'; let key=localStorage.getItem(KEY)||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s==='ppe'?'PPE':String(s).replace(/_/g,' ');
+async function call(m,p,b){const r=await fetch('/api/desk'+p,{method:m,headers:{'Content-Type':'application/json','X-Desk-Key':key},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error?.message||'Error'),{status:r.status});return j}
+const M=document.getElementById('m');
+function loginView(msg){document.getElementById('refresh').hidden=true;M.innerHTML=`<form id="login" class="card"><h2>Safety Desk sign-in</h2><p class="muted">Enter the desk key shown in the terminal where SAMSO is running (default: samso-desk).</p><input name="k" type="password" placeholder="Desk key" style="width:100%;box-sizing:border-box"><p style="color:#d32f2f">${esc(msg||'')}</p><button class="g" style="width:100%">Open desk</button></form>`;
+ login.onsubmit=e=>{e.preventDefault();key=login.k.value;localStorage.setItem(KEY,key);load()}}
+async function load(){
+ try{
+  const [o,r,p,s]=await Promise.all([call('GET','/overview'),call('GET','/reports'),call('GET','/permits'),call('GET','/support-requests')]);
+  document.getElementById('refresh').hidden=false;
+  const lv=o.mindChecksLast7Days.byLevel;
+  M.innerHTML=`<div class="card"><h2>Overview</h2><div class="kpis">
+   <div class="kpi"><b>${o.employees}</b><small>Employees</small></div>
+   <div class="kpi"><b>${o.mindChecksLast7Days.total}</b><small>Mind Checks (7d)</small></div>
+   ${['low','medium','high','extreme'].map(k=>`<div class="kpi"><b>${lv[k]}</b><small><span class="pill ${k}">${k}</span></small></div>`).join('')}
+   <div class="kpi"><b>${o.reports.submitted}</b><small>New reports</small></div><div class="kpi"><b>${o.permits.pending}</b><small>Pending permits</small></div><div class="kpi"><b>${o.supportRequests.received}</b><small>New support requests</small></div></div>
+   <p class="muted" style="margin-bottom:0">Wellbeing figures are anonymous totals. Individual Mind Checks and journals are never shown here.</p></div>
+  <div class="card"><h2>Reports</h2>${r.reports.length?`<table><tr><th>Report</th><th>By</th><th>Risk</th><th>Status</th><th>Respond</th></tr>${r.reports.map(x=>`<tr><td><b>${esc(x.title)}</b><br><span class="muted">${x.type} · ${esc(x.category)} · ${esc(x.location)}${x.observationKind?' · '+x.observationKind:''}</span><br>${esc(x.description)}</td><td>${x.reporter?esc(x.reporter.name)+'<br><span class="muted">'+esc(x.reporter.employeeId)+'</span>':'<i>Anonymous</i>'}</td><td>${x.type==='hazard'?`<span class="pill ${x.riskLevel}">${x.riskScore}</span>`:'-'}</td><td>${cap(x.status)}</td>
+   <td><div class="row"><select id="rs-${x.id}">${['submitted','in_review','action_taken','closed'].map(v=>`<option ${v===x.status?'selected':''} value="${v}">${cap(v)}</option>`).join('')}</select><input id="rt-${x.id}" placeholder="Response to employee" value="${esc(x.deskResponse)}"><button onclick="upd('reports','${x.id}')">Update</button></div></td></tr>`).join('')}</table>`:'<p class="muted">No reports yet.</p>'}</div>
+  <div class="card"><h2>Work permits</h2>${p.permits.length?`<table><tr><th>Permit</th><th>Requester</th><th>When</th><th>Status</th><th>Decide</th></tr>${p.permits.map(x=>`<tr><td><b>${cap(x.type)}</b> · ${esc(x.area)}<br>${esc(x.description)}<br><span class="muted">${x.precautions.map(cap).join(', ')||'-'}</span></td><td>${esc(x.requester?.name)}</td><td>${new Date(x.startAt).toLocaleString()}<br>→ ${new Date(x.endAt).toLocaleString()}</td><td>${x.status}</td>
+   <td><div class="row"><select id="ps-${x.id}">${['pending','approved','rejected','closed'].map(v=>`<option ${v===x.status?'selected':''}>${v}</option>`).join('')}</select><input id="pt-${x.id}" placeholder="Note" value="${esc(x.deskResponse)}"><button onclick="upd('permits','${x.id}')">Update</button></div></td></tr>`).join('')}</table>`:'<p class="muted">No permits yet.</p>'}</div>
+  <div class="card"><h2>Support requests</h2>${s.requests.length?`<table><tr><th>From</th><th>Request</th><th>Status</th><th></th></tr>${s.requests.map(x=>`<tr><td>${esc(x.requester?.name)}<br><span class="muted">${esc(x.requester?.employeeId)}</span></td><td>${cap(x.channel)} · <b>${x.urgency}</b><br>${esc(x.phone)}<br>${esc(x.note)}</td><td>${x.status}</td><td><div class="row"><select id="ss-${x.id}">${['received','contacted','closed'].map(v=>`<option ${v===x.status?'selected':''}>${v}</option>`).join('')}</select><button onclick="upd('support-requests','${x.id}')">Update</button></div></td></tr>`).join('')}</table>`:'<p class="muted">No requests.</p>'}</div>
+  <div class="card"><h2>Broadcast an alert to everyone</h2><form id="bc" class="row"><input name="title" placeholder="Title" required><input name="body" placeholder="Message" style="flex:1;min-width:200px" required><select name="level"><option>info</option><option>warning</option><option>critical</option></select><button class="g">Send</button></form></div>`;
+  bc.onsubmit=async e=>{e.preventDefault();try{await call('POST','/broadcast',Object.fromEntries(new FormData(bc)));bc.reset();alert('Sent to all employees')}catch(x){alert(x.message)}};
+ }catch(e){ if(e.status===401){localStorage.removeItem(KEY);loginView(key?'Wrong key':'')}else M.innerHTML='<div class="card">'+esc(e.message)+'</div>'}
+}
+async function upd(kind,id){
+ const pre={reports:'r',permits:'p','support-requests':'s'}[kind];
+ const body={status:document.getElementById(pre+'s-'+id).value};
+ const t=document.getElementById(pre+'t-'+id); if(t) body.deskResponse=t.value;
+ try{await call('PATCH',`/${kind}/${id}`,body);load()}catch(e){alert(e.message)}
+}
+document.getElementById('refresh').onclick=load;
+key?load():loginView();
+</script></body></html>

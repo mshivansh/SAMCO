@@ -1,0 +1,1 @@
+{ "name": "SAMSO - Safe Mind, Safe Operation", "short_name": "SAMSO", "start_url": "/", "display": "standalone", "background_color": "#0B2A5B", "theme_color": "#0B2A5B", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

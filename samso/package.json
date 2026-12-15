@@ -1,0 +1,11 @@
+{
+  "name": "samso",
+  "version": "1.0.0",
+  "description": "SAMSO - Safe Mind, Safe Operation. Light wellbeing & safety app (zero dependencies).",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/e2e.js"
+  }
+}
